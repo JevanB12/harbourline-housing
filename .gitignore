@@ -7,3 +7,4 @@ logs/*
 eval/results/*
 !eval/results/.gitkeep
 .streamlit/secrets.toml
+/project_context/

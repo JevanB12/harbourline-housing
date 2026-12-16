@@ -7,14 +7,14 @@ Starter code for the Frontier AI Programme one-day team project. Your team will 
 ## What's in the repo
 
 ```
-app.py                  Streamlit chat app (works, but the prompt is empty)
-assistant.py            Builds the prompt and asks the model. Used by the app AND the evaluation runner
+app.py                  Streamlit chat app
+assistant.py            Builds the prompt, embeds the policy pack and asks the model. Used by the app AND the evaluation runner
 llm_client.py           Calls OpenRouter; returns the answer with latency, tokens and cost
 guardrails.py           Personal data check before a question is sent (stub)
 config.py               Model ID, temperature and file paths. Change settings here only
 policies.py             Loads the policy pack as one string
 prompts/
-  system_prompt.md      The system prompt (empty: you write it)
+  system_prompt.md      Adviser-facing system instructions
 data/
   policies/             Six policies (REP, ARR, ASB, ADP, COM, TEN), about 5,700 words
   call_themes.md        Top 20 call themes from Q3 2026, with volumes and transfer rates
@@ -55,7 +55,7 @@ cp .env.example .env               # then paste your key into .env
    streamlit run app.py
    ```
 
-The app runs, but with an empty system prompt and no policies in the prompt it will answer from the model's general knowledge. Fixing that is your first job.
+The full policy pack is embedded in the system prompt on every request; this is direct prompt inclusion, not retrieval (RAG). Continue evaluating responses and complete the remaining safety and operational work before using the assistant beyond a training demo.
 
 ## Your tasks
 
@@ -64,8 +64,8 @@ Search the code for `TODO` to find every place you need to work.
 | Task | Where | Owner |
 | --- | --- | --- |
 | Pin the model ID | `config.py` | Build Lead |
-| Write the system prompt from your requirements | `prompts/system_prompt.md` | Requirements and Change Lead, with Build Lead |
-| Put the policy pack into the prompt | `assistant.py`, `build_system_prompt()` | Build Lead |
+| Refine the system prompt against your requirements | `prompts/system_prompt.md` | Requirements and Change Lead, with Build Lead |
+| Embed the full policy pack in the prompt (no RAG) | `assistant.py`, `build_system_prompt()` | Implemented |
 | Log every call without tenant data | `llm_client.py`, end of `chat()` | Build Lead |
 | Detect personal data before sending | `guardrails.py` | Build Lead |
 | Decide what the app does when personal data is found | `app.py` | Build Lead, with the team |

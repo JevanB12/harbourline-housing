@@ -8,21 +8,14 @@ from __future__ import annotations
 
 from config import SYSTEM_PROMPT_PATH
 from llm_client import ChatResult, chat
-from policies import load_policy_pack  # noqa: F401  (you will need this in build_system_prompt)
+from policies import load_policy_pack
 
 
 def build_system_prompt() -> str:
-    """Return the system prompt sent with every question.
-
-    At the moment this returns prompts/system_prompt.md, which starts empty.
-
-    TODO (Build sprint 1):
-    - Write the system prompt in prompts/system_prompt.md, based on your
-      requirements (scope, tone, citations, referrals, what to refuse).
-    - Add the policy pack to the prompt here. load_policy_pack() returns all
-      six policies as one string.
-    """
-    return SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
+    """Return the instructions and complete policy pack sent with every question."""
+    instructions = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
+    policy_pack = load_policy_pack()
+    return f"{instructions}\n\n## Harbourline policy pack\n\n{policy_pack}"
 
 
 def answer(question: str, history: list[dict] | None = None, model: str | None = None) -> ChatResult:

@@ -1,4 +1,4 @@
-"""Loads the Harbourline policy pack from data/policies."""
+"""Loads the Harbourline policy pack from the configured policy directory."""
 
 from __future__ import annotations
 
