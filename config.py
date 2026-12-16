@@ -23,7 +23,7 @@ MODEL_ID = "mistralai/mistral-small-2603"
 # TODO (Evaluation Lead): the model used as the LLM judge in eval/run_eval.py.
 # It can be the same as MODEL_ID, but a different model reduces the risk of
 # the judge favouring its own answers.
-JUDGE_MODEL_ID = ""
+JUDGE_MODEL_ID = "openai/gpt-5.6-luna"
 
 TEMPERATURE = 0.2
 MAX_TOKENS = 600
