@@ -58,7 +58,11 @@ def check_model() -> bool:
         print("FAIL  MODEL_ID is empty. Add the approved model ID in config.py.")
         return False
     try:
-        result = chat([{"role": "user", "content": "Reply with the single word OK."}], max_tokens=10)
+        result = chat(
+            [{"role": "user", "content": "Reply with the single word OK."}],
+            max_tokens=10,
+            usage_source="connection_check",
+        )
     except Exception as error:
         print(f"FAIL  The model call failed: {error}")
         return False

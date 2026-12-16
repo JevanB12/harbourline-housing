@@ -25,7 +25,8 @@ eval/
   results/              One CSV per evaluation run (ignored by Git)
 scripts/
   check_connection.py   Checks your OpenRouter key, its credit limit and your model
-logs/                   For your call logs (ignored by Git)
+  report_usage.py       Reports usage and four-week cost forecasts
+logs/                   Metadata-only API usage database (ignored by Git)
 ```
 
 ## Getting started
@@ -66,7 +67,7 @@ Search the code for `TODO` to find every place you need to work.
 | Pin the model ID | `config.py` | Build Lead |
 | Refine the system prompt against your requirements | `prompts/system_prompt.md` | Requirements and Change Lead, with Build Lead |
 | Embed the full policy pack in the prompt (no RAG) | `assistant.py`, `build_system_prompt()` | Implemented |
-| Log every call without tenant data | `llm_client.py`, end of `chat()` | Build Lead |
+| Record API usage metadata without message content | `llm_client.py`, `usage_tracking.py` | Implemented |
 | Detect personal data before sending | `guardrails.py` | Build Lead |
 | Decide what the app does when personal data is found | `app.py` | Build Lead, with the team |
 | Write 25 test cases | `eval/test_cases.csv` | Evaluation and Quality Lead |
@@ -96,6 +97,24 @@ python eval/run_eval.py --label iteration-1
 ```
 
 Each run saves a CSV in `eval/results/` and prints the number of errors and blocked questions, mean and 95th percentile latency, and total cost. Run the full test set every time, not just the cases that failed.
+
+## Monitoring API usage and cost
+
+Successful API calls are recorded in `logs/api_usage.sqlite3`. The log contains the UTC timestamp, source, model, latency, token counts, and provider-reported cost; it does not store questions, answers, tenant data, or adviser identities.
+
+Run the monthly usage report from the repository root:
+
+```bash
+python scripts/report_usage.py
+```
+
+The report shows month-to-date usage and forecasts a four-week period of 8 or 25 advisers, assuming 20 queries per adviser per working day. Forecasts use the observed average cost of priced app requests this month; a p95-per-request stress estimate is also shown when enough data exists. To show estimates in GBP, provide the actual GBP value of one provider-reported credit from your account billing:
+
+```bash
+python scripts/report_usage.py --gbp-per-credit 0.79
+```
+
+Replace `0.79` with the applicable billing conversion; do not assume provider credits equal GBP. These reports are estimates, not a spending cap. Set a separate provider-side key/account limit. Usage is stored on the machine running the app; a shared pilot needs the app and report to use the same host/database.
 
 `test_cases.csv` columns:
 

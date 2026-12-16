@@ -92,7 +92,11 @@ def main() -> None:
             row["response"] = "BLOCKED: " + "; ".join(warnings)
         else:
             try:
-                result = answer(case["question"], model=args.model)
+                result = answer(
+                    case["question"],
+                    model=args.model,
+                    usage_source="evaluation",
+                )
                 row.update(response=result.text, model=result.model, latency_s=result.latency_s,
                            prompt_tokens=result.prompt_tokens, completion_tokens=result.completion_tokens,
                            cost=result.cost)

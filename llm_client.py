@@ -7,6 +7,7 @@ OpenAI Python SDK with OpenRouter's base URL.
 from __future__ import annotations
 
 import os
+import sqlite3
 import time
 from dataclasses import dataclass
 
@@ -14,6 +15,7 @@ from dotenv import load_dotenv
 from openai import APIStatusError, OpenAI
 
 from config import APP_TITLE, MAX_TOKENS, MODEL_ID, OPENROUTER_BASE_URL, TEMPERATURE
+from usage_tracking import record_api_usage
 
 load_dotenv()
 
@@ -47,6 +49,7 @@ def chat(
     model: str | None = None,
     temperature: float | None = None,
     max_tokens: int | None = None,
+    usage_source: str = "direct",
 ) -> ChatResult:
     """Send a list of chat messages and return the reply with timing, tokens and cost."""
     model = model or MODEL_ID
@@ -81,8 +84,19 @@ def chat(
         cost=getattr(usage, "cost", None),
     )
 
-    # TODO (Build Lead): log every call to a file in LOG_DIR (see config.py):
-    # timestamp, model, latency, tokens and cost. Decide whether to log the
-    # question and answer text, and make sure no tenant data is ever logged.
+    try:
+        record_api_usage(
+            source=usage_source,
+            model=result.model,
+            latency_s=result.latency_s,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            cost=result.cost,
+        )
+    except (OSError, sqlite3.Error) as error:
+        raise RuntimeError(
+            "The model may have completed and been charged, but usage logging failed. "
+            "Check OpenRouter Activity before retrying."
+        ) from error
 
     return result
