@@ -91,11 +91,22 @@ Every policy section has an ID made of the document code and section number, for
 ## Running the evaluation
 
 ```bash
-python eval/run_eval.py --label baseline
-python eval/run_eval.py --label iteration-1
+python eval/run_eval.py --stage baseline --label baseline
+python eval/run_eval.py --stage policies-only --label policies-only
+python eval/run_eval.py --stage policies-and-system-prompt --label policies-and-prompt
 ```
 
-Each run saves a CSV in `eval/results/` and prints the number of errors and blocked questions, mean and 95th percentile latency, and total cost. Run the full test set every time, not just the cases that failed.
+Set `JUDGE_MODEL_ID` in `config.py` and provide an OpenRouter key with access to both models. The judge prompt is in `prompts/judge_prompt.md`. If no policy files are available, the judge uses the reference answers only.
+
+Each run saves a CSV in `eval/results/` and prints assistant and judge costs separately, plus errors, blocked questions, and latency. Judge calls cost credits too. Use the same test cases, judge model, and judge prompt for each iteration. The current starter test set is small; expand it before drawing conclusions.
+
+The `--stage` option controls what the assistant receives: `baseline` sends no custom system prompt or policy text; `policies-only` sends the policy pack without system instructions; and `policies-and-system-prompt` sends both. The judge continues to use the same reference answers and available policy files in every stage.
+
+To retry only missing or failed judge scores from an existing results CSV without repeating assistant calls:
+
+```bash
+python eval/run_eval.py --rescore-from "eval/results/your-results.csv" --label baseline-rejudged
+```
 
 `test_cases.csv` columns:
 

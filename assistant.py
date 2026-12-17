@@ -11,24 +11,36 @@ from llm_client import ChatResult, chat
 from policies import load_policy_pack  # noqa: F401  (you will need this in build_system_prompt)
 
 
-def build_system_prompt() -> str:
-    """Return the system prompt sent with every question.
+def build_system_prompt(
+    *,
+    include_instructions: bool = True,
+    include_policies: bool = False,
+) -> str:
+    """Build the system content from optional instructions and policy text."""
+    sections = []
+    if include_instructions:
+        instructions = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
+        if instructions:
+            sections.append(instructions)
+    if include_policies:
+        sections.append(f"## Harbourline policy pack\n\n{load_policy_pack()}")
+    return "\n\n".join(sections)
 
-    At the moment this returns prompts/system_prompt.md, which starts empty.
 
-    TODO (Build sprint 1):
-    - Write the system prompt in prompts/system_prompt.md, based on your
-      requirements (scope, tone, citations, referrals, what to refuse).
-    - Add the policy pack to the prompt here. load_policy_pack() returns all
-      six policies as one string.
-    """
-    return SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
-
-
-def answer(question: str, history: list[dict] | None = None, model: str | None = None) -> ChatResult:
+def answer(
+    question: str,
+    history: list[dict] | None = None,
+    model: str | None = None,
+    *,
+    include_instructions: bool = True,
+    include_policies: bool = False,
+) -> ChatResult:
     """Answer an adviser's question, with optional earlier turns of the conversation."""
     messages: list[dict] = []
-    system_prompt = build_system_prompt()
+    system_prompt = build_system_prompt(
+        include_instructions=include_instructions,
+        include_policies=include_policies,
+    )
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
     messages.extend(history or [])
